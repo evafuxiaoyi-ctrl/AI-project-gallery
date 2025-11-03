@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, constr
 from typing import Optional, List
 from datetime import datetime
 
@@ -68,3 +68,30 @@ class ProjectResponse(BaseModel):
     
     class Config:
         from_attributes = True
+
+class CommentUser(BaseModel):
+    id: int
+    email: str
+    
+    class Config:
+        from_attributes = True
+
+class CommentCreate(BaseModel):
+    content: constr(min_length=1, max_length=1000)
+
+class CommentResponse(BaseModel):
+    id: int
+    project_id: int
+    content: str
+    created_at: datetime
+    updated_at: datetime
+    user: CommentUser
+    like_count: int
+    liked_by_me: bool
+    
+    class Config:
+        from_attributes = True
+
+class CommentLikeResponse(BaseModel):
+    like_count: int
+    liked_by_me: bool

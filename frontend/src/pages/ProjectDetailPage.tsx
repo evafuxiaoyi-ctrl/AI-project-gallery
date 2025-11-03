@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ExternalLink, Github, Edit, Trash2 } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import CommentSection from '../components/comments/CommentSection';
 
 const ProjectDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -185,6 +186,8 @@ const ProjectDetailPage: React.FC = () => {
             </div>
           </CardContent>
         </Card>
+
+        <CommentSection projectId={project.id} />
       </main>
     </div>
   );

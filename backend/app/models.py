@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Table
+from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Table, UniqueConstraint, Index
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
 from datetime import datetime
@@ -47,3 +47,33 @@ class Tag(Base):
     name = Column(String, unique=True, nullable=False)
     
     projects = relationship('Project', secondary=project_tags, back_populates='tags')
+
+class Comment(Base):
+    __tablename__ = 'comments'
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    project_id = Column(Integer, ForeignKey('projects.id', ondelete='CASCADE'), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    content = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    
+    user = relationship('User')
+    project = relationship('Project')
+    likes = relationship('CommentLike', back_populates='comment', cascade='all, delete-orphan')
+
+class CommentLike(Base):
+    __tablename__ = 'comment_likes'
+    __table_args__ = (
+        UniqueConstraint('comment_id', 'user_id', name='uix_comment_like'),
+        Index('ix_comment_likes_comment_id', 'comment_id'),
+        Index('ix_comment_likes_user_id', 'user_id'),
+    )
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    comment_id = Column(Integer, ForeignKey('comments.id', ondelete='CASCADE'), nullable=False)
+    user_id = Column(Integer, ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    
+    comment = relationship('Comment', back_populates='likes')
+    user = relationship('User')

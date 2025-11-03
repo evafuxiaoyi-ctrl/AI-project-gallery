@@ -44,6 +44,20 @@ export interface Project {
   tags: Tag[];
 }
 
+export interface Comment {
+  id: number;
+  project_id: number;
+  content: string;
+  created_at: string;
+  updated_at: string;
+  user: {
+    id: number;
+    email: string;
+  };
+  like_count: number;
+  liked_by_me: boolean;
+}
+
 export interface AuthResponse {
   token: string;
   user: User;
@@ -104,6 +118,28 @@ export const projectAPI = {
   },
   delete: async (id: number): Promise<void> => {
     await api.delete(`/api/projects/${id}`);
+  },
+};
+
+export const commentAPI = {
+  getAll: async (projectId: number): Promise<Comment[]> => {
+    const response = await api.get(`/api/projects/${projectId}/comments`);
+    return response.data;
+  },
+  create: async (projectId: number, content: string): Promise<Comment> => {
+    const response = await api.post(`/api/projects/${projectId}/comments`, { content });
+    return response.data;
+  },
+  delete: async (commentId: number): Promise<void> => {
+    await api.delete(`/api/comments/${commentId}`);
+  },
+  like: async (commentId: number): Promise<{ like_count: number; liked_by_me: boolean }> => {
+    const response = await api.post(`/api/comments/${commentId}/like`);
+    return response.data;
+  },
+  unlike: async (commentId: number): Promise<{ like_count: number; liked_by_me: boolean }> => {
+    const response = await api.delete(`/api/comments/${commentId}/like`);
+    return response.data;
   },
 };
 
